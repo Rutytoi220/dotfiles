@@ -1,0 +1,10 @@
+default partial modifier_keys
+xkb_symbols "hyper_shifted_capslock" {
+    key <CAPS> {
+        type[Group1] = "TWO_LEVEL",
+        symbols[Group1] = [ Hyper_L, Caps_Lock ],
+        actions[Group1] = [ SetMods(modifiers=Mod3), LockMods(modifiers=Lock) ]
+    };
+    modifier_map None { <CAPS> };
+    include "hyper(mod3)"
+};

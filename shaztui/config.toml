@@ -1,0 +1,5 @@
+# shaztui configuration
+# auto_listen: begin capturing desktop audio on startup
+# sample_window_secs: rolling window used for automatic identification
+auto_listen = true
+sample_window_secs = 8

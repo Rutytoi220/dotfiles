@@ -1,0 +1,12 @@
+[Unit]
+Description=WayVNC VNC Server for Hyprland
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/wayvnc -g 0.0.0.0:5900 ws:0.0.0.0:5901
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

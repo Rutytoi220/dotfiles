@@ -1,0 +1,176 @@
+/* Global resets and typography */
+* {
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    border-radius: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    text-shadow: none;
+    box-shadow: none;
+}
+
+/* Base Waybar window: completely transparent */
+window#waybar {
+    background: transparent;
+    background-color: transparent;
+    color: #e0e0e0;
+}
+
+/* Floating segmented pills: Left and Right module groups */
+.modules-left,
+.modules-right {
+    background-color: rgba(20, 20, 20, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 2px 6px;
+    transition: all 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.modules-center {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+}
+
+/* Workspaces */
+#workspaces {
+    padding: 0 2px;
+}
+
+#workspaces button {
+    padding: 2px 7px;
+    margin: 2px 2px;
+    border-radius: 8px;
+    color: #a0a0a0;
+    background-color: transparent;
+    transition: all 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+#workspaces button:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Active workspace: vibrant purple (#8c52ff) text + 0.3 opacity highlight */
+#workspaces button.active {
+    color: #8c52ff;
+    background-color: rgba(140, 82, 255, 0.3);
+}
+
+/* Visible workspace on other monitors */
+#workspaces button.visible {
+    color: #dcdcdc;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+#workspaces button.empty {
+    color: #555555;
+}
+
+#workspaces button.urgent {
+    color: #ff5555;
+    background-color: rgba(255, 85, 85, 0.2);
+}
+
+/* Center Module: Focused Window Title (floating pill, hidden when desktop is empty) */
+#window {
+    background-color: rgba(20, 20, 20, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 2px 14px;
+    color: #dcdcdc;
+    font-weight: 500;
+    transition: all 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+window#waybar.empty #window {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* Audio (PulseAudio / PipeWire) */
+#pulseaudio {
+    padding: 0 8px;
+    color: #e0e0e0;
+}
+
+#pulseaudio.muted {
+    color: #727184;
+}
+
+/* Microphone (Monochrome, bigger icon) */
+#custom-mic {
+    font-size: 16px;
+    padding: 0 8px;
+    color: #e0e0e0;
+}
+
+#custom-mic.live {
+    color: #e0e0e0;
+}
+
+#custom-mic.muted {
+    color: #727184;
+}
+
+/* Network (Dual Wi-Fi / Ethernet icons) */
+#custom-network {
+    padding: 0 8px;
+    color: #e0e0e0;
+}
+
+/* Battery: compact, tight spacing */
+#battery {
+    padding: 0 6px;
+    color: #e0e0e0;
+}
+
+#battery.charging,
+#battery.plugged {
+    color: #a6e3a1;
+}
+
+#battery.warning:not(.charging) {
+    color: #fab387;
+}
+
+#battery.critical:not(.charging) {
+    color: #f38ba8;
+}
+
+/* System Tray */
+#tray {
+    padding: 0 8px;
+}
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+    background-color: #eb4d4b;
+}
+
+/* Clock (Extreme Right) */
+#clock {
+    padding: 0 10px 0 8px;
+    color: #e0e0e0;
+}
+
+/* Tooltips */
+tooltip {
+    background-color: rgba(20, 20, 20, 0.95);
+    border: 1px solid rgba(140, 82, 255, 0.4);
+    border-radius: 10px;
+}
+
+tooltip label {
+    padding: 6px 8px;
+    color: #e0e0e0;
+}

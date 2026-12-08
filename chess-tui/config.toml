@@ -1,0 +1,113 @@
+theme = "chesscom-green"
+default_account = "main"
+
+[theme_overrides]
+
+[hints]
+enabled = true
+mode = "dynamic"
+alphabet = "ASDFGHJKL"
+min_length = 2
+case_sensitive = false
+position = "top-left"
+show_premove_hints = true
+dim_non_matching = true
+timeout_seconds = 0.0
+
+[hints.promotion_keys]
+Q = "q"
+R = "r"
+B = "b"
+N = "n"
+
+[hints.custom_square_map]
+
+[board]
+square_size = "auto"
+piece_style = "auto"
+border_style = "rounded"
+coordinates = "outside"
+orientation = "auto"
+legal_move_indicator = "dot"
+highlight_last_move = true
+highlight_check = true
+highlight_selected = true
+blindfold = false
+show_square_cursor = true
+
+[board.custom_pieces]
+K = "♔"
+Q = "♕"
+R = "♖"
+B = "♗"
+N = "♘"
+P = "♙"
+k = "♚"
+q = "♛"
+r = "♜"
+b = "♝"
+n = "♞"
+p = "♟"
+
+[layout]
+sidebar_position = "right"
+sidebar_width = 32
+show_clocks = true
+show_players = true
+show_captured = true
+show_material_diff = true
+show_move_list = true
+show_status_log = true
+show_hint_legend = true
+show_header = true
+show_footer = true
+zen_mode = false
+low_time_seconds = 20
+sound_bell = false
+
+[input]
+allow_san_command = true
+allow_cursor_navigation = true
+hjkl_navigation = "always"
+allow_mouse_clicks = true
+confirm_resign = true
+
+[input.keybindings]
+command_palette = ":"
+san_input = "/"
+cancel = "escape"
+backspace = "backspace"
+flip_board = "ctrl+f"
+toggle_hints = "ctrl+h"
+toggle_zen = "ctrl+z"
+toggle_blindfold = "ctrl+b"
+open_accounts = "ctrl+a"
+open_settings = "ctrl+s"
+open_play = "ctrl+p"
+open_archives = "ctrl+g"
+open_help = "?"
+cycle_theme = "ctrl+t"
+cycle_size = "ctrl+y"
+cycle_pieces = "ctrl+o"
+resign = "ctrl+r"
+offer_draw = "ctrl+d"
+new_game = "ctrl+n"
+quit = "ctrl+c"
+
+[bridge]
+pubapi_user_agent = "chess-tui/0.1.0 (https://github.com/Rutytoi220/chess-tui)"
+browser_binary = "auto"
+browser_mode = "auto"
+disable_images_in_headless = true
+block_heavy_assets = true
+auto_close_browser_on_exit = true
+auto_connect_on_start = true
+browser_extra_args = []
+extension_ws_host = "127.0.0.1"
+extension_ws_port = 8765
+extension_auto_start = true
+cdp_poll_interval_ms = 200
+move_dispatch_method = "click"
+click_delay_ms = 45
+uci_engine_path = ""
+uci_skill_level = 10

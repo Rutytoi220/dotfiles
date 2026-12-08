@@ -1,0 +1,13 @@
+[Unit]
+Description=Echo-cancel audio device manager
+After=pipewire.service wireplumber.service
+Wants=pipewire.service wireplumber.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/audio-fix.py --watch
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

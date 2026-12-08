@@ -1,0 +1,4 @@
+! option = symbols
+  caps:hyper_shifted_capslock = +capslock(hyper_shifted_capslock)
+
+! include %S/evdev

@@ -1,0 +1,72 @@
+# Deny everything in ~/.config by default so app caches, cookies, and auth tokens
+# are never tracked or exposed accidentally.
+/*
+
+# Repo metadata
+!/.gitignore
+!/.gitattributes
+!/README.md
+
+# Shell dotfiles (symlinked from ~/.bashrc and ~/.bash_profile)
+!/shell/
+/shell/local.env
+
+# Window manager, desktop & theming
+!/hypr/
+!/waybar/
+!/rofi/
+!/rofi-rbw.rc
+!/mako/
+!/dunst/
+!/kitty/
+!/gtk-3.0/
+!/gtk-4.0/
+!/xsettingsd/
+!/xkb/
+!/environment.d/
+!/xdg-desktop-portal/
+!/xdg-desktop-portal-termfilechooser/
+!/mimeapps.list
+
+# Editor & terminal tools
+!/nvim/
+!/btop/
+!/cava/
+!/zathura/
+!/chess-tui/
+!/klang/
+!/shaztui/
+
+# Audio & user services
+!/pipewire/
+!/wireplumber/
+!/systemd/
+/systemd/user/*.wants/
+
+# Sunshine (only config & apps list — never certs, state, logs, or tokens)
+!/sunshine/
+/sunshine/*
+!/sunshine/sunshine.conf
+!/sunshine/apps.json
+
+# OpenCode (only config & instructions — never service/CLI auth files)
+!/opencode/
+/opencode/*
+!/opencode/opencode.jsonc
+!/opencode/AGENTS.md
+
+# Ignore backup snapshots, editor swap files, and caches at any depth
+*.bak
+*-bak
+*.bak[-_.]*
+*.backup*
+*.before-*
+*.pre-*
+/hypr/hyprland.lua.active
+__pycache__/
+*.pyc
+*.swp
+*.swo
+*~
+*.log
+*.log.*

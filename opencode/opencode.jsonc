@@ -1,0 +1,102 @@
+{
+  "$schema": "https://opencode.ai/v2/config.json",
+  "instructions": [
+    "~/.config/opencode/AGENTS.md"
+  ],
+  "providers": {
+    "llama-local": {
+      "name": "Local llama-server (RTX 4060)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8080/v1",
+        "apiKey": "local-no-key-required"
+      },
+      "models": {
+        "qwen3.6-35b-a3b": {
+          "name": "Qwen3.6 35B-A3B (Local 32k)",
+          "limit": {
+            "context": 65536,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "temperature": true,
+            "reasoning": {
+              "supported": true,
+              "toggle": true,
+              "effort": ["none", "low", "medium", "high"]
+            }
+          },
+          "variants": [
+            {
+              "id": "none",
+              "body": {
+                "chat_template_kwargs": {
+                  "enable_thinking": false
+                }
+              }
+            },
+            {
+              "id": "low",
+              "body": {
+                "reasoning_budget": 512
+              }
+            },
+            {
+              "id": "high",
+              "body": {
+                "reasoning_budget": 4096
+              }
+            }
+          ]
+        }
+      }
+    },
+    "ollama": {
+      "models": {
+        "qwen36-64k:latest": {
+          "name": "Qwen3.6 64K (local Ollama)",
+          "limit": {
+            "context": 65536,
+            "output": 8192
+          }
+        }
+      }
+    },
+    "openrouter": {
+      "models": {
+        "deepseek/deepseek-v4.1-flash-1017": {
+          "name": "DeepSeek V4.1 Flash (Particle AI US)",
+          "body": {
+            "provider": {
+              "only": ["particle-ai/us"],
+              "allow_fallbacks": false
+            }
+          }
+        }
+      }
+    }
+  },
+  "model": "ollama/qwen36-64k:latest",
+  "small_model": "ollama/qwen36-64k:latest",
+  "agents": {
+    "build": {
+      "model": "ollama/qwen36-64k:latest",
+      "request": {
+        "body": {
+          "reasoning_budget": 512
+        }
+      },
+      "system": "You are a local CLI coding agent running directly on the user's Arch Linux workstation via a local llama-server endpoint. You have direct access to the local filesystem, shell, and editing tools provided in your tool schema. Never claim you are hosted on Alibaba Cloud or remote servers, and never claim you lack local file access—use your provided tools directly and keep reasoning concise during edit/build turns."
+    },
+    "plan": {
+      "model": "ollama/qwen36-64k:latest",
+      "request": {
+        "body": {
+          "reasoning_budget": 4096
+        }
+      },
+      "system": "You are a local CLI software engineering agent running directly on the user's Arch Linux workstation via a local llama-server endpoint. You have direct read/search tool access to the local filesystem. Never claim you are hosted on Alibaba Cloud or remote servers, and never claim you lack local file access. Think thoroughly before proposing architecture or implementation plans."
+    }
+  }
+}

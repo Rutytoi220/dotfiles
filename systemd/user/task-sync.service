@@ -1,0 +1,7 @@
+[Unit]
+Description=Taskwarrior TaskChampion Background Sync
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/task-sync-cycle

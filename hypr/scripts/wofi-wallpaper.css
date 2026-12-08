@@ -1,0 +1,85 @@
+/* wofi theme for the wallpaper switcher - rounded, translucent, catppuccin-ish */
+
+@define-color base #1e1e2e;
+@define-color mantle #181825;
+@define-color crust #11111b;
+@define-color text  #cdd6f4;
+@define-color muted #a6adc8;
+@define-color accent #cba6f7;
+@define-color accent2 #89b4fa;
+@define-color rose   #f38ba8;
+
+window {
+  background-color: rgba(30, 30, 46, 0.93);
+  border: 2px solid @accent;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 14px 48px rgba(0, 0, 0, 0.65);
+}
+
+#outer-box {
+  margin: 4px;
+  padding: 4px;
+}
+
+#input {
+  background-color: transparent;
+  color: @text;
+  font-size: 15pt;
+  font-weight: bold;
+  padding: 10px 12px;
+  border: none;
+  border-bottom: 2px solid @accent2;
+  caret-color: @accent;
+  transition: border-color 250ms ease;
+}
+
+#input:focus {
+  border-bottom-color: @accent;
+}
+
+#text {
+  color: @muted;
+  font-size: 10pt;
+}
+
+#list {
+  background-color: transparent;
+}
+
+#entry {
+  background-color: rgba(137, 180, 250, 0.10);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 8px;
+  margin: 2px;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+#entry:hover,
+#entry:selected {
+  background-color: rgba(203, 166, 247, 0.28);
+  border-color: @accent;
+}
+
+#entry:selected #text {
+  color: @text;
+}
+
+#scrollbox {
+  border: none;
+  border-radius: 12px;
+  padding: 2px;
+}
+
+#scrollbar {
+  background-color: transparent;
+  border: none;
+}
+
+#scrollbar slider {
+  background-color: @rose;
+  border-radius: 6px;
+  min-width: 6px;
+  min-height: 32px;
+}

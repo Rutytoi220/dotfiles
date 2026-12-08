@@ -1,0 +1,4 @@
+# Generated Wayland protocol bindings (exclude from GitHub language stats)
+*-protocol.c linguist-generated
+*-protocol.h linguist-generated
+hypr/scripts/protocols/** linguist-generated

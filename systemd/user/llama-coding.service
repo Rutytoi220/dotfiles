@@ -1,0 +1,32 @@
+[Unit]
+Description=Local llama-server for Qwen3.6-35B-A3B Coding Agents (RTX 4060 8GB)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/usr/local/lib/ollama/cuda_v13
+Environment="LD_LIBRARY_PATH=/usr/local/lib/ollama/cuda_v13:/usr/local/lib/ollama"
+ExecStart=/usr/local/lib/ollama/llama-server \
+  -m /usr/share/ollama/.ollama/models/blobs/sha256-d372de8e934898a59e6ccfabc3368474711384d8f1fd4d22d87a3f0a45400cdc \
+  --alias qwen3.6-35b-a3b \
+  --host 127.0.0.1 \
+  --port 8080 \
+  -ngl 99 \
+  -fa on \
+  -ctk q8_0 \
+  -ctv q8_0 \
+  -c 32768 \
+  -np 1 \
+  --n-cpu-moe 30 \
+  -t 8 \
+  -tb 12 \
+  -b 1024 \
+  -ub 512 \
+  --jinja \
+  --reasoning-format deepseek
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

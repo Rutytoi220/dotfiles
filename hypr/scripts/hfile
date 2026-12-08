@@ -1,0 +1,348 @@
+#!/usr/bin/env python3
+"""A keyboard driven file manager, vim style.
+
+    h  parent directory      j  down            k  up            l  enter / open
+    Enter  open              space  select       a  select all    d  delete
+    n  new file or dir       r  rename          /  search        .  hidden files
+    y  yank                  p  paste           c  copy          q  quit
+    ?  help
+
+Runs in a terminal, so it can be launched from a keybind.  Draws two panes:
+the current directory on the left, the selection marked on the right.
+"""
+import curses
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+HOME = os.path.expanduser("~")
+HIDDEN = False
+SEL = []          # selection, as absolute paths
+CLIP = []         # clipboard for yank/copy
+LAST_DIR = HOME
+
+
+def fmt_size(n):
+    for unit in ("B", "K", "M", "G", "T"):
+        if n < 1024:
+            return "%d%s" % (n, unit)
+        n /= 1024.0
+    return "%.1fP" % n
+
+
+def human_time(t):
+    return time.strftime("%Y-%m-%d %H:%M", time.localtime(t))
+
+
+def listdir(path):
+    try:
+        entries = os.listdir(path)
+    except OSError:
+        return []
+    out = []
+    for name in entries:
+        if not HIDDEN and name.startswith("."):
+            continue
+        full = os.path.join(path, name)
+        try:
+            st = os.stat(full)
+            isdir = os.path.isdir(full)
+            size = st.st_size
+            mtime = st.st_mtime
+        except OSError:
+            isdir, size, mtime = False, 0, 0
+        out.append({
+            "name": name,
+            "path": full,
+            "dir": isdir,
+            "size": size,
+            "mtime": mtime,
+            "link": os.path.islink(full),
+        })
+    # directories first, then by name
+    out.sort(key=lambda e: (not e["dir"], e["name"].lower()))
+    return out
+
+
+class Explorer:
+    def __init__(self, stdscr):
+        self.stdscr = stdscr
+        self.cwd = LAST_DIR
+        self.idx = 0
+        self.top = 0
+        self.right = 0          # the right pane: parent listing
+        self.right_idx = 0
+        self.status = "h/j/k/l to move  -  ? for help  -  q to quit"
+        self.filter = ""
+        self.filtering = False
+        self.prompt = ""
+
+    # ------------------------------------------------------------------ draw
+    def draw(self):
+        scr = self.stdscr
+        scr.erase()
+        h, w = scr.getmaxyx()
+        listw = w // 2 - 1
+
+        entries = self.entries()
+        # right pane: the parent directory
+        parent = os.path.dirname(self.cwd.rstrip("/")) or "/"
+        rentries = listdir(parent)
+
+        # header
+        title = " %s " % self.cwd
+        scr.addnstr(0, 0, title.ljust(listw - 1), listw - 1, curses.A_REVERSE)
+        scr.addnstr(0, listw + 1, (" %s " % parent).ljust(w - listw - 2), w - listw - 2, curses.A_REVERSE)
+
+        rows = h - 2
+        # keep the cursor visible
+        if self.idx < self.top:
+            self.top = self.idx
+        elif self.idx >= self.top + rows:
+            self.top = self.idx - rows + 1
+        self.top = max(0, self.top)
+
+        for row in range(rows):
+            i = self.top + row
+            if i >= len(entries):
+                break
+            e = entries[i]
+            mark = ">" if i == self.idx else " "
+            pick = "*" if e["path"] in SEL else " "
+            name = e["name"]
+            if e["link"]:
+                name += " ->"
+            text = "%s%s %s" % (mark, pick, name)
+            attr = curses.A_BOLD if i == self.idx else curses.A_NORMAL
+            if e["dir"]:
+                attr |= curses.A_DIRECTORY
+            scr.addnstr(row + 1, 0, text.ljust(listw - 1), listw - 1, attr)
+
+        # right pane
+        for row in range(rows):
+            i = row
+            if i >= len(rentries):
+                break
+            e = rentries[i]
+            text = "  %s" % e["name"]
+            scr.addnstr(row + 1, listw + 1, text.ljust(w - listw - 2), w - listw - 2, curses.A_DIM)
+
+        # status bar
+        msg = self.status
+        if self.filtering:
+            msg = "search: %s" % self.prompt
+        scr.addnstr(h - 1, 0, msg.ljust(w - 1), w - 1, curses.A_REVERSE)
+        scr.refresh()
+
+    def entries(self):
+        if self.filter:
+            f = self.filter.lower()
+            return [e for e in listdir(self.cwd) if f in e["name"].lower()]
+        return listdir(self.cwd)
+
+    # ----------------------------------------------------------------- input
+    def prompt_line(self, text):
+        self.filtering = True
+        self.prompt = text
+        while True:
+            self.draw()
+            ch = self.stdscr.get_wch()
+            if ch in ("\n", "\r"):
+                out = self.prompt
+                self.filtering = False
+                self.prompt = ""
+                return out
+            if ch == "\x1b":
+                self.filtering = False
+                self.prompt = ""
+                return None
+            if ch in ("\x7f", "\b"):
+                self.prompt = self.prompt[:-1]
+            elif isinstance(ch, str):
+                self.prompt += ch
+
+    def confirm(self, text):
+        return self.prompt_line("%s [y/N] " % text).strip().lower() in ("y", "yes")
+
+    def open_entry(self, e):
+        if e["dir"]:
+            self.cwd = e["path"]
+            self.idx = 0
+            self.top = 0
+        else:
+            opener = "xdg-open" if os.environ.get("XDG_SESSION_TYPE") == "x11" else None
+            try:
+                subprocess.Popen(["xdg-open", e["path"]], start_new_session=True)
+            except OSError:
+                self.status = "no opener for %s" % e["name"]
+                return
+            self.status = "opened %s" % e["name"]
+
+    def run(self):
+        curses.curs_set(0)
+        while True:
+            self.draw()
+            try:
+                ch = self.stdscr.get_wch()
+            except curses.error:
+                continue
+            entries = self.entries()
+
+            if self.filtering:
+                if ch in ("\n", "\r"):
+                    self.filtering = False
+                    self.prompt = ""
+                elif ch == "\x1b":
+                    self.filtering = False
+                    self.filter = ""
+                    self.prompt = ""
+                elif ch in ("\x7f", "\b"):
+                    self.prompt = self.prompt[:-1]
+                elif isinstance(ch, str):
+                    self.prompt += ch
+                continue
+
+            if ch in ("q", "Q"):
+                break
+
+            elif ch in ("j", "J", curses.KEY_DOWN):
+                if entries:
+                    self.idx = min(self.idx + 1, len(entries) - 1)
+
+            elif ch in ("k", "K", curses.KEY_UP):
+                self.idx = max(self.idx - 1, 0)
+
+            elif ch in ("h", "H", curses.KEY_LEFT):
+                parent = os.path.dirname(self.cwd.rstrip("/")) or "/"
+                if self.cwd != parent:
+                    prev = self.cwd
+                    self.cwd = parent
+                    self.idx = 0
+                    self.top = 0
+                    # put the cursor on the directory we came from
+                    for i, e in enumerate(self.entries()):
+                        if e["path"] == prev:
+                            self.idx = i
+                            break
+
+            elif ch in ("l", "L", curses.KEY_RIGHT, "\n", "\r"):
+                if entries and self.idx < len(entries):
+                    self.open_entry(entries[self.idx])
+
+            elif ch == " ":
+                if entries and self.idx < len(entries):
+                    p = entries[self.idx]["path"]
+                    if p in SEL:
+                        SEL.remove(p)
+                    else:
+                        SEL.append(p)
+                    self.status = "%d selected" % len(SEL)
+                    self.idx = min(self.idx + 1, len(entries) - 1)
+
+            elif ch in ("a", "A"):
+                if entries:
+                    for e in entries:
+                        if e["path"] not in SEL:
+                            SEL.append(e["path"])
+                    self.status = "%d selected" % len(SEL)
+
+            elif ch in ("d", "D"):
+                targets = [entries[self.idx]["path"]] if entries and self.idx < len(entries) and not SEL else list(SEL)
+                targets = [t for t in targets if t not in (os.path.expanduser("~"),)]
+                if targets and self.confirm("delete %d item(s)?" % len(targets)):
+                    for t in targets:
+                        try:
+                            if os.path.isdir(t) and not os.path.islink(t):
+                                shutil.rmtree(t)
+                            else:
+                                os.remove(t)
+                        except OSError as ex:
+                            self.status = "could not delete: %s" % ex
+                    SEL = [s for s in SEL if s not in targets]
+                    self.status = "deleted %d item(s)" % len(targets)
+
+            elif ch in ("n", "N"):
+                name = self.prompt_line("new name: ")
+                if name:
+                    full = os.path.join(self.cwd, name.strip())
+                    try:
+                        if name.endswith("/"):
+                            os.makedirs(full, exist_ok=True)
+                        else:
+                            with open(full, "w"):
+                                pass
+                        self.status = "created %s" % name
+                    except OSError as ex:
+                        self.status = "could not create: %s" % ex
+
+            elif ch in ("r", "R"):
+                if entries and self.idx < len(entries):
+                    e = entries[self.idx]
+                    name = self.prompt_line("rename to: ")
+                    if name:
+                        new = os.path.join(self.cwd, name.strip())
+                        try:
+                            os.rename(e["path"], new)
+                            self.status = "renamed to %s" % name
+                        except OSError as ex:
+                            self.status = "could not rename: %s" % ex
+
+            elif ch in ("y", "Y"):
+                if entries and self.idx < len(entries):
+                    CLIP = [entries[self.idx]["path"]]
+                    self.status = "yanked %s" % entries[self.idx]["name"]
+
+            elif ch in ("c", "C"):
+                if entries and self.idx < len(entries):
+                    CLIP = [entries[self.idx]["path"]]
+                    self.status = "copied %s" % entries[self.idx]["name"]
+
+            elif ch in ("p", "P"):
+                if CLIP:
+                    n = 0
+                    for src in CLIP:
+                        dst = os.path.join(self.cwd, os.path.basename(src))
+                        try:
+                            if os.path.isdir(src):
+                                shutil.copytree(src, dst, dirs_exist_ok=True)
+                            else:
+                                shutil.copy2(src, dst)
+                            n += 1
+                        except OSError:
+                            pass
+                    self.status = "pasted %d item(s)" % n
+                else:
+                    self.status = "clipboard is empty"
+
+            elif ch == "/":
+                f = self.prompt_line("filter: ")
+                if f is not None:
+                    self.filter = f
+                    self.idx = 0
+                    self.top = 0
+                    self.status = "filter: %s" % (f or "none")
+
+            elif ch == ".":
+                global HIDDEN
+                HIDDEN = not HIDDEN
+                self.idx = 0
+                self.status = "hidden files %s" % ("shown" if HIDDEN else "hidden")
+
+            elif ch == "?":
+                self.status = "h parent  j down  k up  l open  space select  d delete  n new  r rename  / filter  . hidden  q quit"
+
+        LAST_DIR = self.cwd
+
+
+def main():
+    global LAST_DIR
+    start = os.path.expanduser(sys.argv[1]) if len(sys.argv) > 1 else HOME
+    if os.path.isdir(start):
+        LAST_DIR = start
+    curses.wrapper(lambda scr: Explorer(scr).run())
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,12 @@
+[Unit]
+Description=noVNC Web Interface for WayVNC
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/share/novnc/utils/novnc_proxy --listen 127.0.0.1:6080 --vnc localhost:5900 --web-auth --auth-plugin FileBasicAuth --auth-source %h/.config/novnc_auth
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

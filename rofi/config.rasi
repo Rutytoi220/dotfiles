@@ -1,0 +1,104 @@
+configuration {
+    modes: "combi,drun,emoji,calc";
+    modi: "combi,drun,emoji,calc";
+    combi-modes: "drun,emoji,calc";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    terminal: "kitty";
+    drun-display-format: "{name}";
+    display-combi: "Search";
+    display-calc: "Calc";
+    matching: "fuzzy";
+    sort: true;
+    sorting-method: "fzf";
+    drun-match-fields: "name,generic";
+    font: "JetBrainsMono Nerd Font 11";
+    calc {
+        calc-command: "echo -n '{result}' | wl-copy";
+        calc-command-history: true;
+        no-bold: false;
+        terse: false;
+        no-history: false;
+    }
+}
+
+@theme "/dev/null"
+
+* {
+    bg: #11111bee;
+    fg: #cdd6f4;
+    accent: #4B0082;
+    border-col: #4B0082;
+    selected: #4B0082aa;
+    transparent: rgba(0,0,0,0);
+    background-color: @transparent;
+    text-color: @fg;
+}
+
+window {
+    transparency: "real";
+    location: center;
+    anchor: center;
+    width: 600px;
+    border: 2px;
+    border-color: @border-col;
+    border-radius: 14px;
+    background-color: @bg;
+    padding: 12px;
+}
+
+mainbox {
+    spacing: 10px;
+    children: [ inputbar, message, listview ];
+}
+
+message {
+    padding: 6px 10px;
+    background-color: rgba(30, 30, 46, 0.5);
+    border-radius: 8px;
+    border: 1px;
+    border-color: @accent;
+}
+
+textbox {
+    text-color: @fg;
+}
+
+inputbar {
+    spacing: 10px;
+    background-color: rgba(30, 30, 46, 0.7);
+    border-radius: 8px;
+    padding: 8px 12px;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    text-color: #cba6f7;
+}
+
+entry {
+    placeholder: "Search apps, emojis, actions...";
+    placeholder-color: #6c7086;
+}
+
+listview {
+    lines: 8;
+    columns: 1;
+    fixed-height: false;
+    spacing: 4px;
+}
+
+element {
+    padding: 6px 10px;
+    border-radius: 8px;
+    spacing: 10px;
+}
+
+element selected {
+    background-color: @selected;
+    text-color: #ffffff;
+}
+
+element-icon {
+    size: 24px;
+}

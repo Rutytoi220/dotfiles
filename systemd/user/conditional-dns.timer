@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the location-based DNS updater every 10 seconds
+
+[Timer]
+OnBootSec=5s
+OnUnitActiveSec=10s
+AccuracySec=1s
+Persistent=true
+Unit=conditional-dns.service
+
+[Install]
+WantedBy=timers.target

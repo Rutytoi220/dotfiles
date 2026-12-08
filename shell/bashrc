@@ -1,0 +1,25 @@
+#
+# ~/.bashrc
+#
+
+# If not running interactively, don't do anything
+[[ $- != *i* ]] && return
+
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+PS1='[\u@\h \W]\$ '
+
+# opencode
+export PATH="$HOME/.opencode/bin:$PATH"
+
+# user scripts
+export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.cargo/bin:$PATH"
+
+# Local machine overrides (gitignored)
+[[ -f "$HOME/.config/shell/local.env" ]] && source "$HOME/.config/shell/local.env"
+
+# connect-phone
+alias connect-phone='adb connect "${PHONE_ADB_TARGET:?Set PHONE_ADB_TARGET in ~/.config/shell/local.env}" && scrcpy -e -S --keyboard=uhid'
+alias macos-vm="quickemu --vm ~/VMs/macos/macos-big-sur.conf"
+alias zelyr-work="cd ~/Documents/ChienGPT && agy --conversation=4565cef2-0c66-4842-9048-81590ec71565"

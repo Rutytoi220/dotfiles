@@ -1,0 +1,33 @@
+# mako - minimal and slightly transparent, matching the rest of the setup.
+#
+# mako 1.11 uses a flat key=value format (the [daemon]/[style]/[animations]
+# sections were the 1.4 syntax).  Colours are #RRGGBBAA, so the panel can be
+# a touch see-through while the text stays fully opaque.
+#
+# Note: mako 1.11 dropped the fade/slide animation options that 1.4-1.10 had,
+# so there is nothing to enable here - see the note in the git history of the
+# setup if you want an animated notifier instead.
+
+font=Noto Sans Mono 9
+max-icon-size=22
+# mako 1.11 counts this in MILLISECONDS (it was seconds in 1.4-1.10).
+# "8" meant 8 milliseconds, so every notification was dismissed the instant
+# it arrived - which is why nothing ever showed up.
+default-timeout=8000
+anchor=top-right
+outer-margin=14,40
+width=360
+
+# the panel
+background-color=#1e1e2ed0
+text-color=#cdd6f4
+border-color=#cba6f7
+border-size=2
+border-radius=14
+padding=12
+margin=0
+text-alignment=left
+
+# history and sorting
+max-history=40
+sort=-time
