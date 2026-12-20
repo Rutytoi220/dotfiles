@@ -130,11 +130,11 @@ if [[ "$rc" -eq 10 ]]; then
     if [[ "$WHAT" == "0" ]]; then
         NEW_PW=$(prompt_text "󰏫 New password" "$NAME${USER:+ ($USER)}" 1) || exit 0
         [[ -z "$NEW_PW" ]] && exit 0
-        if EDITOR="$PW_EDITOR" VISUAL="$PW_EDITOR" _QB_PW="$NEW_PW" "$RBW" edit "$ID" >/dev/null 2>&1; then
+        if ERR=$(EDITOR="$PW_EDITOR" VISUAL="$PW_EDITOR" _QB_PW="$NEW_PW" "$RBW" edit "$ID" 2>&1); then
             "$RBW" sync >/dev/null 2>&1 || true
             notify "Vaultwarden" "Updated password for $NAME"
         else
-            notify "Vaultwarden" "Failed to update $NAME" 3
+            notify "Vaultwarden" "Edit failed: ${ERR:-unknown error}" 3
         fi
         exit 0
     fi
@@ -149,18 +149,18 @@ if [[ "$rc" -eq 10 ]]; then
         NEW_PW=$("$RBW" get "$ID" 2>/dev/null | head -n 1)
         [[ -z "$NEW_PW" ]] && { notify "Vaultwarden" "Could not read current password" 3; exit 1; }
     fi
-    OLD_URI=$(jq -r --arg id "$ID" 'first(.[] | select(.id == $id) | (.uris // [])[0]) // empty' <<< "$RAW")
+    OLD_URI=$(jq -r --arg id "$ID" 'first(.[] | select(.id == $id) | (.uris // [])[0] | if type == "object" then .uri else . end) // empty' <<< "$RAW")
     OLD_FOLDER=$(jq -r --arg id "$ID" 'first(.[] | select(.id == $id) | .folder) // empty' <<< "$RAW")
     cmd=("$RBW" add)
     [[ -n "$OLD_URI" ]] && cmd+=(--uri "$OLD_URI")
     [[ -n "$OLD_FOLDER" ]] && cmd+=(--folder "$OLD_FOLDER")
     cmd+=("$NAME" "$NEW_USER")
-    if EDITOR="$PW_EDITOR" VISUAL="$PW_EDITOR" _QB_PW="$NEW_PW" "${cmd[@]}" >/dev/null 2>&1; then
+    if ERR=$(EDITOR="$PW_EDITOR" VISUAL="$PW_EDITOR" _QB_PW="$NEW_PW" "${cmd[@]}" 2>&1); then
         "$RBW" remove "$ID" >/dev/null 2>&1 || true
         "$RBW" sync >/dev/null 2>&1 || true
         notify "Vaultwarden" "Updated $NAME ($NEW_USER)"
     else
-        notify "Vaultwarden" "Failed to update $NAME" 3
+        notify "Vaultwarden" "Update failed: ${ERR:-unknown error}" 3
     fi
     exit 0
 fi
