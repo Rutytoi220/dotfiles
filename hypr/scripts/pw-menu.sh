@@ -46,12 +46,22 @@ mapfile -t IDS < <(jq -r '.[] | select((.type // "" | ascii_downcase) == "login"
 mapfile -t NAMES < <(jq -r '.[] | select((.type // "" | ascii_downcase) == "login") | (.name // "Unnamed")' <<< "$RAW")
 mapfile -t USERS < <(jq -r '.[] | select((.type // "" | ascii_downcase) == "login") | (.user // "")' <<< "$RAW")
 
+pango_esc() {
+    local s="${1:-}"
+    s="${s//&/&amp;}"
+    s="${s//</&lt;}"
+    s="${s//>/&gt;}"
+    printf '%s' "$s"
+}
+
 LABELS=()
 for i in "${!IDS[@]}"; do
+    esc_name=$(pango_esc "${NAMES[$i]}")
     if [[ -n "${USERS[$i]}" ]]; then
-        LABELS+=("${NAMES[$i]}  <span color='#8c92b0'>${USERS[$i]}</span>")
+        esc_user=$(pango_esc "${USERS[$i]}")
+        LABELS+=("${esc_name}  <span color='#8c92b0'>${esc_user}</span>")
     else
-        LABELS+=("${NAMES[$i]}")
+        LABELS+=("${esc_name}")
     fi
 done
 
