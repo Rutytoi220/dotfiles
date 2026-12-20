@@ -78,6 +78,7 @@ IDX=$(printf '%s\n' "${LABELS[@]}" | rofi -dmenu -i -markup-rows -format i \
     -kb-mode-complete "" \
     -kb-move-end "" \
     -kb-secondary-copy "" \
+    -kb-accept-custom "" \
     -kb-custom-1 "Control+e" \
     -kb-custom-2 "Control+n" \
     -kb-custom-3 "Delete,Control+d" \
