@@ -1,146 +1,155 @@
 #!/usr/bin/env bash
 #
-# Bluetooth menu: pick a device to connect to or disconnect.
-#
-#   bluetooth-menu.sh
-#
-# Shows the adapter state, every known device (connected ones first) and can
-# scan for new ones.  Built with wofi, like the other menus.
+# Bluetooth menu (Super+B and Hyper+P -> Bluetooth): clean rofi device menu.
 #
 set -uo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-THEME="$SCRIPT_DIR/wofi-theme.css"
+THEME="$HOME/.config/rofi/menu.rasi"
 
-notify() { hyprctl notify 0 4000 "0xFFFFFFFF" "${1:-bluetooth}" "${2:-}" >/dev/null 2>&1 || true; }
+notify() { hyprctl notify 0 4000 "0xFFcba6f7" "${1:-Bluetooth}" "${2:-}" >/dev/null 2>&1 || true; }
+
+esc() {
+    local s="${1:-}"
+    s="${s//&/&amp;}"
+    s="${s//</&lt;}"
+    s="${s//>/&gt;}"
+    printf '%s' "$s"
+}
+
+dim() { printf "<span color='#8c92b0' size='9000'>  %s</span>" "$(esc "$1")"; }
+ic()  { printf "<span color='%s'>%s</span>  " "$1" "$2"; }
 
 if ! command -v bluetoothctl >/dev/null; then
     notify "bluetoothctl missing" "sudo pacman -S bluez"
     exit 1
 fi
 
-menu() {
-    local title="$1" prompt="$2"; shift 2
-    local lines=()
-    for e in "$@"; do lines+=("$e"); done
-    printf '%s\n' "${lines[@]}" | wofi --dmenu --normal-window --insensitive \
-        --style="$THEME" --prompt="$prompt" --title="$title" --lines 12 \
-        --width 480 --location center --cache-file /dev/null 2>/dev/null
+pick_menu() {
+    local prompt="$1"; shift
+    printf '%s\n' "$@" | rofi -dmenu -markup-rows -i -format i \
+        -theme "$THEME" \
+        -p "$prompt" \
+        -kb-remove-char-forward "Control+d" \
+        -kb-custom-1 "x,Delete" \
+        -theme-str 'entry { placeholder: "Filter devices…"; } listview { lines: 9; }' \
+        2>/dev/null
 }
 
-# --- adapter ---------------------------------------------------------------
-PWR=$(bluetoothctl show 2>/dev/null | grep -m1 "Powered:" | awk '{print $2}')
-if [[ "$PWR" == "yes" ]]; then
-    ADAPTER_LINE="Adapter: on"
-    ADAPTER_DESC="Enter to turn the radio off"
-else
-    ADAPTER_LINE="Adapter: off"
-    ADAPTER_DESC="Enter to turn the radio on"
-fi
-
-# --- devices ---------------------------------------------------------------
-declare -A STATE NAME
-while read -r _ addr name; do
-    [[ -z "$addr" ]] && continue
-    STATE["$addr"]="connected"
-    NAME["$addr"]="${name:-$addr}"
-done < <(bluetoothctl devices Connected 2>/dev/null)
-
-while read -r _ addr name; do
-    [[ -z "$addr" ]] && continue
-    [[ -n "${STATE[$addr]:-}" ]] && continue
-    STATE["$addr"]="paired"
-    NAME["$addr"]="${name:-$addr}"
-done < <(bluetoothctl devices Paired 2>/dev/null)
-
-# devices that are known but not paired show up too - they can be paired
-while read -r _ addr name; do
-    [[ -z "$addr" ]] && continue
-    [[ -n "${STATE[$addr]:-}" ]] && continue
-    STATE["$addr"]="known"
-    NAME["$addr"]="${name:-$addr}"
-done < <(bluetoothctl devices 2>/dev/null)
-
-build_items() {
-    local -n arr=$1
-    arr=("$ADAPTER_LINE"$'\t'"$ADAPTER_DESC" "──────" "")
-    local addr
-    for addr in "${!STATE[@]}"; do
-        case "${STATE[$addr]}" in
-            connected) arr+=("● ${NAME[$addr]}"$'\t'"connected - Enter to disconnect") ;;
-            paired)    arr+=("○ ${NAME[$addr]}"$'\t'"paired - Enter to connect") ;;
-            *)         arr+=("○ ${NAME[$addr]}"$'\t'"not paired - Enter to pair and connect") ;;
-        esac
-    done
-    arr+=("──────" "" "Scan for devices"$'\t'"Enter to scan for new devices")
-}
-
-ITEMS=()
-build_items ITEMS
-CHOICE=$(menu "Bluetooth" "Type to filter, Enter to select" "${ITEMS[@]}")
-
-[[ -z "$CHOICE" ]] && exit 0
-# wofi returns the full line including the tab-separated description
-CHOICE="${CHOICE%%$'\t'*}"
-
-if [[ "$CHOICE" == "$ADAPTER_LINE" ]]; then
-    if [[ "$PWR" == "yes" ]]; then
-        bluetoothctl power off >/dev/null 2>&1
-        notify "bluetooth" "turned off"
-    else
-        bluetoothctl power on >/dev/null 2>&1
-        notify "bluetooth" "turned on"
-    fi
-    exit 0
-fi
-
-if [[ "$CHOICE" == "Scan for devices" ]]; then
-    notify "bluetooth" "scanning for 10 seconds..."
-    bluetoothctl --timeout 10 scan on >/dev/null 2>&1
-    # rebuild the list with everything that was found
+scan_devices() {
+    declare -gA STATE NAME
+    STATE=()
+    NAME=()
     while read -r _ addr name; do
         [[ -z "$addr" ]] && continue
-        [[ -n "${STATE[$addr]:-}" ]] && continue
+        STATE["$addr"]="connected"
+        NAME["$addr"]="${name:-$addr}"
+    done < <(timeout 1 bluetoothctl devices Connected 2>/dev/null)
+    while read -r _ addr name; do
+        [[ -z "$addr" || -n "${STATE[$addr]:-}" ]] && continue
+        STATE["$addr"]="paired"
+        NAME["$addr"]="${name:-$addr}"
+    done < <(timeout 1 bluetoothctl devices Paired 2>/dev/null)
+    while read -r _ addr name; do
+        [[ -z "$addr" || -n "${STATE[$addr]:-}" ]] && continue
         STATE["$addr"]="known"
         NAME["$addr"]="${name:-$addr}"
-    done < <(bluetoothctl devices 2>/dev/null)
-    ITEMS=()
-    build_items ITEMS
-    CHOICE=$(menu "Bluetooth" "Type to filter, Enter to select" "${ITEMS[@]}")
-    [[ -z "$CHOICE" ]] && exit 0
-    CHOICE="${CHOICE%%$'\t'*}"
-fi
+    done < <(timeout 1 bluetoothctl devices 2>/dev/null)
+}
 
-# --- act on the chosen device ----------------------------------------------
-LABEL="${CHOICE#● }"
-LABEL="${LABEL#○ }"
-ADDR=""
-for addr in "${!STATE[@]}"; do
-    if [[ "${NAME[$addr]}" == "$LABEL" ]]; then
-        ADDR="$addr"
-        break
+run_menu() {
+    PWR=$(timeout 1 bluetoothctl show 2>/dev/null | awk '/Powered:/ {print $2; exit}')
+    if [[ -z "$PWR" ]]; then
+        notify "Bluetooth" "bluetooth.service is not running (sudo systemctl restart bluetooth)"
+        exit 1
     fi
-done
+    scan_devices
 
-[[ -z "$ADDR" ]] && exit 0
+    local labels=() actions=()
+    if [[ "$PWR" == "yes" ]]; then
+        labels+=("$(ic '#a6e3a1' '󰂯')Bluetooth: On$(dim "turn off")")
+        actions+=("toggle_off")
+    else
+        labels+=("$(ic '#8c92b0' '󰂲')Bluetooth: Off$(dim "turn on")")
+        actions+=("toggle_on")
+    fi
 
-case "${STATE[$ADDR]}" in
-    connected)
-        timeout 10 bluetoothctl disconnect "$ADDR" >/dev/null 2>&1
-        notify "bluetooth" "disconnected $LABEL"
-        ;;
-    paired)
-        timeout 15 bluetoothctl connect "$ADDR" >/dev/null 2>&1
-        if timeout 5 bluetoothctl info "$ADDR" 2>/dev/null | grep -q "Connected: yes"; then
-            notify "bluetooth" "connected $LABEL"
-        else
-            notify "bluetooth" "could not connect $LABEL"
+    # Connected devices first, then paired, then known
+    for want in connected paired known; do
+        for addr in "${!STATE[@]}"; do
+            [[ "${STATE[$addr]}" != "$want" ]] && continue
+            case "$want" in
+                connected)
+                    labels+=("$(ic '#a6e3a1' '●')$(esc "${NAME[$addr]}")$(dim "connected · disconnect")")
+                    ;;
+                paired)
+                    labels+=("$(ic '#cba6f7' '○')$(esc "${NAME[$addr]}")$(dim "paired · connect")")
+                    ;;
+                *)
+                    labels+=("$(ic '#8c92b0' '◌')$(esc "${NAME[$addr]}")$(dim "pair & connect")")
+                    ;;
+            esac
+            actions+=("dev:$addr")
+        done
+    done
+
+    labels+=("$(ic '#cba6f7' '󰑓')Scan for devices$(dim "10s scan")")
+    actions+=("scan")
+
+    local rc=0
+    IDX=$(pick_menu "󰂯 Bluetooth  (x/Del: remove)" "${labels[@]}") || rc=$?
+    [[ -z "$IDX" ]] && exit 0
+    ACT="${actions[$IDX]}"
+
+    if [[ "$rc" -eq 10 ]]; then
+        if [[ "$ACT" == dev:* ]]; then
+            ADDR="${ACT#dev:}"
+            LABEL="${NAME[$ADDR]}"
+            timeout 5 bluetoothctl remove "$ADDR" >/dev/null 2>&1
+            notify "Bluetooth" "Removed $LABEL"
+            run_menu
         fi
-        ;;
-    *)
-        timeout 20 bluetoothctl pair "$ADDR" >/dev/null 2>&1
-        timeout 15 bluetoothctl trust "$ADDR" >/dev/null 2>&1
-        timeout 15 bluetoothctl connect "$ADDR" >/dev/null 2>&1
-        notify "bluetooth" "paired and connected $LABEL"
-        ;;
-esac
+        exit 0
+    fi
+
+    case "$ACT" in
+        toggle_off)
+            bluetoothctl power off >/dev/null 2>&1
+            notify "Bluetooth" "Turned off"
+            ;;
+        toggle_on)
+            bluetoothctl power on >/dev/null 2>&1
+            notify "Bluetooth" "Turned on"
+            ;;
+        scan)
+            notify "Bluetooth" "Scanning for 10 seconds…"
+            bluetoothctl --timeout 10 scan on >/dev/null 2>&1
+            run_menu
+            ;;
+        dev:*)
+            ADDR="${ACT#dev:}"
+            LABEL="${NAME[$ADDR]}"
+            case "${STATE[$ADDR]}" in
+                connected)
+                    timeout 10 bluetoothctl disconnect "$ADDR" >/dev/null 2>&1
+                    notify "Bluetooth" "Disconnected $LABEL"
+                    ;;
+                paired)
+                    timeout 15 bluetoothctl connect "$ADDR" >/dev/null 2>&1
+                    if timeout 5 bluetoothctl info "$ADDR" 2>/dev/null | grep -q "Connected: yes"; then
+                        notify "Bluetooth" "Connected $LABEL"
+                    else
+                        notify "Bluetooth" "Could not connect $LABEL"
+                    fi
+                    ;;
+                *)
+                    timeout 20 bluetoothctl pair "$ADDR" >/dev/null 2>&1
+                    timeout 15 bluetoothctl trust "$ADDR" >/dev/null 2>&1
+                    timeout 15 bluetoothctl connect "$ADDR" >/dev/null 2>&1
+                    notify "Bluetooth" "Paired & connected $LABEL"
+                    ;;
+            esac
+            ;;
+    esac
+}
+
+run_menu

@@ -41,8 +41,8 @@ hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("XCURSOR_THEME", "Layan-border-cursors")
 hl.env("HYPRCURSOR_THEME", "Layan-border-cursors")
 -- dark theme for GTK and Qt applications (dolphin, zen, ...)
-hl.env("GTK_THEME", "Adwaita-dark")
-hl.env("QT_STYLE_OVERRIDE", "Adwaita-Dark")
+hl.env("GTK_THEME", "Breeze-Dark")
+hl.env("QT_STYLE_OVERRIDE", "Breeze")
 hl.env("QT_QPA_PLATFORMTHEME", "kde")
 hl.env("XDG_DATA_DIRS", (os.getenv("HOME") or "~") .. "/.local/share:" .. (os.getenv("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"))
 
@@ -61,8 +61,8 @@ hl.on("hyprland.start", function()
     -- The notification daemon is started by the systemd user service (mako.service),
     -- so it does not need to be started here as well - a second mako only fails to
     -- get the D-Bus name and exits.
-    -- Vesktop (Discord) starts with the session
-    hl.exec_cmd("flatpak run dev.vencord.Vesktop")
+    -- Vesktop (Discord) startup disabled
+    -- hl.exec_cmd("flatpak run dev.vencord.Vesktop")
     -- Stoat starts with the session (starts minimized to tray) once its web
     -- app is reachable; starting before the network is up leaves a blank,
     -- single-instance window that later launches cannot fix.
@@ -256,9 +256,9 @@ hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("hyprlock"))
 hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("hyprlock & hyprctl dispatch dpms off"), { locked = true })
 hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd("hyprctl dispatch dpms on"), { locked = true })
 
--- Password & TOTP Autofill via Rofi
-hl.bind(mainMod .. " + ALT + P", hl.dsp.exec_cmd("rofi-rbw --action type"))
-hl.bind(mainMod .. " + ALT + SHIFT + P", hl.dsp.exec_cmd("rofi-rbw --action copy"))
+-- Password & TOTP Autofill / Manage (Vaultwarden via rofi)
+hl.bind(mainMod .. " + ALT + P", hl.dsp.exec_cmd("env PATH=$HOME/.local/bin:$PATH $HOME/.config/hypr/scripts/pw-menu.sh type"))
+hl.bind(mainMod .. " + ALT + SHIFT + P", hl.dsp.exec_cmd("env PATH=$HOME/.local/bin:$PATH $HOME/.config/hypr/scripts/pw-menu.sh copy"))
 
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd("kitty"))
 hl.bind(mainMod .. " + C", hl.dsp.window.close())
@@ -268,6 +268,7 @@ hl.bind(mainMod .. " + SHIFT + C", hl.dsp.window.kill())
 -- not connected) - the old SUPER+M "exit hyprland" shortcut is gone
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/mouse-teleport.sh"))
 hl.bind(mainMod .. " + ALT + W", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/wallpaper-switcher.sh"))
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/work-setup.sh"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("kitty --class yazi -e yazi"))
 -- a vim style file manager (h/j/k/l)
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/hfile"))
@@ -322,6 +323,7 @@ end
 -- kb_options = caps:hyper turns caps lock into the "hyper" modifier, which XKB
 -- maps to mod3 - that is "MOD3" in a bind.
 hl.bind("MOD3 + Z", hl.dsp.exec_cmd("flatpak run app.zen_browser.zen"))
+hl.bind("MOD3 + Q", hl.dsp.exec_cmd("$HOME/.local/bin/qutebrowser-default"))
 hl.bind("MOD3 + E", hl.dsp.exec_cmd("kitty --class yazi -e yazi"))
 hl.bind("MOD3 + ALT + D", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/stoat-open.sh"))
 hl.bind("MOD3 + S", hl.dsp.exec_cmd("kitty --class pulsemixer -e pulsemixer"))

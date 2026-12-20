@@ -1,3 +1,4 @@
+export PATH="$HOME/.npm-global/bin:$PATH"
 #
 # ~/.bashrc
 #
@@ -23,3 +24,14 @@ export PATH="$HOME/.cargo/bin:$PATH"
 alias connect-phone='adb connect "${PHONE_ADB_TARGET:?Set PHONE_ADB_TARGET in ~/.config/shell/local.env}" && scrcpy -e -S --keyboard=uhid'
 alias macos-vm="quickemu --vm ~/VMs/macos/macos-big-sur.conf"
 alias zelyr-work="cd ~/Documents/ChienGPT && agy --conversation=4565cef2-0c66-4842-9048-81590ec71565"
+
+# mkcd
+mkcd() {
+  mkdir -p -- "$1" && cd -- "$1"
+}
+# History deduplication
+HISTCONTROL=ignoredups:erasedups
+
+eval "$(starship init bash)"
+
+export BROWSER="$HOME/.local/bin/qutebrowser-default"

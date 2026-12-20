@@ -2,3 +2,10 @@
 [Default Applications]
 application/pdf=org.pwmt.zathura.desktop
 inode/directory=yazi.desktop
+x-scheme-handler/deezer=deezer-tui-auth.desktop
+text/html=qutebrowser-work.desktop
+x-scheme-handler/http=qutebrowser-work.desktop
+x-scheme-handler/https=qutebrowser-work.desktop
+x-scheme-handler/about=qutebrowser-work.desktop
+x-scheme-handler/unknown=qutebrowser-work.desktop
+application/xhtml+xml=qutebrowser-work.desktop
