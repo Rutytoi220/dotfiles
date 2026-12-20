@@ -68,7 +68,7 @@ done
 rc=0
 IDX=$(printf '%s\n' "${LABELS[@]}" | rofi -dmenu -i -markup-rows -format i \
     -theme "$THEME" \
-    -p "󰌾 Vaultwarden  (^e edit · ^n new · Del rm · ^c copy · ^s sync)" \
+    -p "󰌾 Vaultwarden  (Enter user+pw · ^Ret pw · ^c copy · ^e edit · ^n new · Del rm · ^s sync)" \
     -kb-row-down "Down" \
     -kb-row-up "Up,Control+p" \
     -kb-accept-entry "Return,KP_Enter" \
@@ -83,6 +83,7 @@ IDX=$(printf '%s\n' "${LABELS[@]}" | rofi -dmenu -i -markup-rows -format i \
     -kb-custom-3 "Delete,Control+d" \
     -kb-custom-4 "Control+c" \
     -kb-custom-5 "Control+s" \
+    -kb-custom-6 "Control+Return" \
     -theme-str 'inputbar { children: [ prompt, entry ]; } entry { placeholder: "Search logins…"; } listview { lines: 10; } window { width: 640px; }' \
     2>/dev/null) || rc=$?
 
@@ -186,6 +187,13 @@ PW=$("$RBW" get "$ID" 2>/dev/null | head -n 1)
 if [[ "$rc" -eq 13 || "$MODE" == "copy" ]]; then
     printf '%s' "$PW" | wl-copy
     notify "Vaultwarden" "Copied password for $NAME"
+    exit 0
+fi
+
+# Ctrl+Return: type password ONLY (for 2-step logins like Google/ChatGPT)
+if [[ "$rc" -eq 15 ]]; then
+    sleep 0.12
+    wtype -- "$PW"
     exit 0
 fi
 
