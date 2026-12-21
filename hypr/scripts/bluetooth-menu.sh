@@ -142,16 +142,25 @@ run_menu() {
                     fi
                     ;;
                 *)
-                    timeout 20 bluetoothctl pair "$ADDR" >/dev/null 2>&1
-                    timeout 15 bluetoothctl trust "$ADDR" >/dev/null 2>&1
-                    timeout 15 bluetoothctl connect "$ADDR" >/dev/null 2>&1
+                    # Register a transient NoInputNoOutput agent so earbuds/headphones
+                    # don't fail with org.bluez.Error.AuthenticationRejected
+                    timeout 25 bluetoothctl <<-EOF >/dev/null 2>&1
+                        power on
+                        pairable on
+                        agent NoInputNoOutput
+                        default-agent
+                        pair $ADDR
+                        trust $ADDR
+                        connect $ADDR
+                        quit
+EOF
                     INFO=$(timeout 5 bluetoothctl info "$ADDR" 2>/dev/null || true)
                     if grep -q "Connected: yes" <<< "$INFO"; then
                         notify "Bluetooth" "Paired & connected $LABEL"
                     elif grep -q "Paired: yes" <<< "$INFO"; then
                         notify "Bluetooth" "Paired $LABEL (not connected)"
                     else
-                        notify "Bluetooth" "Failed to pair $LABEL"
+                        notify "Bluetooth" "Failed to pair $LABEL (put in pairing mode?)"
                     fi
                     ;;
             esac
