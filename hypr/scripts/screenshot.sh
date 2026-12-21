@@ -10,7 +10,15 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUTDIR="$HOME/Pictures/Screenshots"
 mkdir -p "$OUTDIR"
-OUT="$OUTDIR/$(date +"Screenshot_%H_%M_%S_%d-%m-%Y").png"
+BASE_NAME="$(date +"Screenshot_%d-%m-%Y_%H:%M")"
+OUT="$OUTDIR/${BASE_NAME}.png"
+if [[ -e "$OUT" ]]; then
+    n=2
+    while [[ -e "$OUTDIR/${BASE_NAME}_${n}.png" ]]; do
+        ((n++))
+    done
+    OUT="$OUTDIR/${BASE_NAME}_${n}.png"
+fi
 MODE="${1:-screen}"
 
 notify() { hyprctl notify 0 4000 "0xFFFFFFFF" "screenshot" "$1" >/dev/null 2>&1 || true; }
