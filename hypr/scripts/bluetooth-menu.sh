@@ -144,16 +144,20 @@ run_menu() {
                 *)
                     # Register a transient NoInputNoOutput agent so earbuds/headphones
                     # don't fail with org.bluez.Error.AuthenticationRejected
-                    timeout 25 bluetoothctl <<-EOF >/dev/null 2>&1
-                        power on
-                        pairable on
-                        agent NoInputNoOutput
-                        default-agent
-                        pair $ADDR
-                        trust $ADDR
-                        connect $ADDR
-                        quit
-EOF
+                    {
+                        echo "power on"
+                        echo "pairable on"
+                        echo "agent NoInputNoOutput"
+                        echo "default-agent"
+                        sleep 1
+                        echo "pair $ADDR"
+                        sleep 8
+                        echo "trust $ADDR"
+                        sleep 1
+                        echo "connect $ADDR"
+                        sleep 5
+                        echo "quit"
+                    } | timeout 25 bluetoothctl >/dev/null 2>&1
                     INFO=$(timeout 5 bluetoothctl info "$ADDR" 2>/dev/null || true)
                     if grep -q "Connected: yes" <<< "$INFO"; then
                         notify "Bluetooth" "Paired & connected $LABEL"
