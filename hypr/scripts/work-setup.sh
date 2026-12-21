@@ -5,7 +5,7 @@
 #
 #   3 monitors (HDMI-A-1 + DP-1 + eDP-1):
 #     - eDP-1    : sw-tui (left), discordo (right-top), stoat-tui (right-bottom)
-#     - HDMI-A-1 : qutebrowser on "Work" workspace (Gemini, ChatGPT, SwingMusic, Monkeytype, GitHub)
+#     - HDMI-A-1 : qutebrowser on "Work" workspace (Gemini, ChatGPT, SwingMusic, Monkeytype, Chess, GitHub)
 #     - DP-1     : qutebrowser on "Main" workspace (YouTube, SwingMusic, ChatGPT, Gemini),
 #                  agy ChienGPT (right-top), ChienGPT shell (right-bottom)
 #
@@ -193,6 +193,8 @@ for w in existing_windows:
             saved_by_key["swing"] = t
         elif "monkeytype.com" in h and "monkeytype" not in saved_by_key:
             saved_by_key["monkeytype"] = t
+        elif "chess.com" in h and "chess" not in saved_by_key:
+            saved_by_key["chess"] = t
         elif "github.com" in h and "github" not in saved_by_key:
             saved_by_key["github"] = t
 
@@ -219,6 +221,7 @@ work_tabs = [
     make_tab("https://chatgpt.com/", "ChatGPT", "Work", saved_by_key.get("chatgpt")),
     make_tab(swing_url, "Swing Music", "Work", saved_by_key.get("swing")),
     make_tab("https://monkeytype.com/", "Monkeytype", "Work", saved_by_key.get("monkeytype")),
+    make_tab("https://www.chess.com/", "Chess.com", "Work", saved_by_key.get("chess")),
     make_tab("https://github.com/", "GitHub", "Work", saved_by_key.get("github")),
 ]
 main_tabs = [
@@ -242,14 +245,27 @@ if mode == "3mon":
         "geometry": geom_work,
         "tabs": work_tabs,
     })
-windows.append({
-    "active": (mode != "3mon"),
-    "workspaces": ["Main", "Work"],
-    "active_workspace": "Main",
-    "workspace_icons": icons,
-    "geometry": geom_main,
-    "tabs": main_tabs,
-})
+    windows.append({
+        "active": False,
+        "workspaces": ["Main", "Work"],
+        "active_workspace": "Main",
+        "workspace_icons": icons,
+        "geometry": geom_main,
+        "tabs": main_tabs,
+    })
+else:
+    # Single window holds both Main and Work tabs so switching workspaces shows everything
+    work_tabs_bg = [dict(t) for t in work_tabs]
+    for t in work_tabs_bg:
+        t.pop("active", None)
+    windows.append({
+        "active": True,
+        "workspaces": ["Main", "Work"],
+        "active_workspace": "Main",
+        "workspace_icons": icons,
+        "geometry": geom_main,
+        "tabs": main_tabs + work_tabs_bg,
+    })
 
 os.makedirs(os.path.dirname(path), exist_ok=True)
 tmp = path + ".tmp"
@@ -311,6 +327,7 @@ if [[ -n "$WS_HDMI" ]]; then
                 ":open -t https://chatgpt.com/" \
                 ":open -t $SWINGMUSIC_URL" \
                 ":open -t https://monkeytype.com/" \
+                ":open -t https://www.chess.com/" \
                 ":open -t https://github.com/" >/dev/null 2>&1
             wait_for_qb_count "$WS_HDMI" 1 35
         fi
