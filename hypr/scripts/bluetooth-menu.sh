@@ -145,7 +145,14 @@ run_menu() {
                     timeout 20 bluetoothctl pair "$ADDR" >/dev/null 2>&1
                     timeout 15 bluetoothctl trust "$ADDR" >/dev/null 2>&1
                     timeout 15 bluetoothctl connect "$ADDR" >/dev/null 2>&1
-                    notify "Bluetooth" "Paired & connected $LABEL"
+                    INFO=$(timeout 5 bluetoothctl info "$ADDR" 2>/dev/null || true)
+                    if grep -q "Connected: yes" <<< "$INFO"; then
+                        notify "Bluetooth" "Paired & connected $LABEL"
+                    elif grep -q "Paired: yes" <<< "$INFO"; then
+                        notify "Bluetooth" "Paired $LABEL (not connected)"
+                    else
+                        notify "Bluetooth" "Failed to pair $LABEL"
+                    fi
                     ;;
             esac
             ;;
