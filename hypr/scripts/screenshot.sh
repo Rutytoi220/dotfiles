@@ -10,7 +10,7 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUTDIR="$HOME/Pictures/Screenshots"
 mkdir -p "$OUTDIR"
-BASE_NAME="$(date +"Screenshot_%d-%m-%Y_%H:%M:%S")"
+BASE_NAME="$(date +"Screenshot_%Y-%m-%d_%H:%M:%S")"
 OUT="$OUTDIR/${BASE_NAME}.png"
 if [[ -e "$OUT" ]]; then
     n=2
