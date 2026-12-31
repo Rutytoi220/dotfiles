@@ -1,0 +1,29 @@
+# Settings
+set selection-clipboard clipboard
+set adjust-open "best-fit"
+set pages-per-row 1
+set scroll-step 50
+set smooth-scroll true
+set render-loading true
+
+# Dark Mode / Recolor Palette (Indigo & Catppuccin)
+set recolor true
+set recolor-keephue true
+set recolor-lightcolor "#11111b"
+set recolor-darkcolor  "#cdd6f4"
+
+set default-bg "#11111b"
+set default-fg "#cdd6f4"
+
+set statusbar-bg "#1e1e2e"
+set statusbar-fg "#cdd6f4"
+
+set highlight-color "rgba(75, 0, 130, 0.5)"
+set highlight-active-color "rgba(123, 31, 162, 0.6)"
+
+# Keybindings (Vim style)
+map r rotate
+map R reload
+map [fullscreen] a adjust_window best-fit
+map [fullscreen] s adjust_window width
+map <C-r> recolor

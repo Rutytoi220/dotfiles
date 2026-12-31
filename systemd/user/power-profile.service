@@ -1,0 +1,12 @@
+[Unit]
+Description=Switch the power profile between balanced and power-saver depending on the charger
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.config/hypr/scripts/power-profile-watch.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=Keep track of active media players for playerctl
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/playerctld
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

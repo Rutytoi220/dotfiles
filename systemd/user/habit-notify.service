@@ -1,0 +1,7 @@
+[Unit]
+Description=Conditional Habit Reminder Notification
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/habit-notify

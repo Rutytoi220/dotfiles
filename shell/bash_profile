@@ -1,0 +1,18 @@
+export PATH="$HOME/.npm-global/bin:$PATH"
+#
+# ~/.bash_profile
+#
+
+[[ -f ~/.bashrc ]] && . ~/.bashrc
+
+
+# Added by Antigravity CLI installer
+export PATH="$HOME/.local/bin:$PATH"
+
+# Force Hyprland/Aquamarine onto Intel Iris Xe iGPU only (saves RTX 4060 VRAM).
+# Uses a colon-free symlink because Aquamarine splits AQ_DRM_DEVICES on ':'.
+# Note: HDMI-A-1 is wired to the RTX 4060 dGPU. If you ever need HDMI-A-1, create
+#   ln -sf /dev/dri/by-path/pci-0000:01:00.0-card "$HOME/.config/hypr/card-dgpu"
+# and change this to:
+#   export AQ_DRM_DEVICES="$HOME/.config/hypr/card-igpu:$HOME/.config/hypr/card-dgpu"
+export AQ_DRM_DEVICES="$HOME/.config/hypr/card-igpu"

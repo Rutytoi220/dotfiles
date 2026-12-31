@@ -1,0 +1,12 @@
+[Unit]
+Description=Track most recently playing MPRIS media player for priority control
+After=graphical-session.target playerctld.service
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/media-priority-daemon
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

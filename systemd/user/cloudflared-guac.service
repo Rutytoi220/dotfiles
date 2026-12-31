@@ -1,0 +1,13 @@
+[Unit]
+Description=Cloudflare Quick Tunnel for Guacamole
+After=network.target
+
+[Service]
+Type=simple
+EnvironmentFile=-%h/.config/shell/local.env
+ExecStart=%h/.local/bin/cloudflared tunnel --url ${GUAC_TUNNEL_URL} --no-tls-verify
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

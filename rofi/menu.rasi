@@ -1,0 +1,106 @@
+/* Clean frosted dark-glass theme for Hyprland utility menus (rofi 2.0 Wayland)
+ * No search box; navigate with j/k (up/down), l/Enter (select), h/q/Esc (close).
+ */
+
+configuration {
+    show-icons: false;
+    hover-select: true;
+    me-select-entry: "";
+    me-accept-entry: "MousePrimary";
+
+    kb-row-down:     "Down,Control+n,j";
+    kb-row-up:       "Up,Control+p,k";
+    kb-accept-entry: "Return,KP_Enter,l";
+    kb-cancel:       "Escape,Control+g,h,q";
+}
+
+@theme "/dev/null"
+
+* {
+    bg:          rgba(13, 13, 21, 0.90);
+    surface:     rgba(28, 28, 44, 0.55);
+    surface-alt: rgba(203, 166, 247, 0.16);
+    fg:          #e4e8f7;
+    muted:       #8c92b0;
+    accent:      #cba6f7;
+    accent-dim:  rgba(203, 166, 247, 0.38);
+    transparent: rgba(0, 0, 0, 0);
+
+    background-color: @transparent;
+    text-color:       @fg;
+}
+
+window {
+    transparency:     "real";
+    location:         center;
+    anchor:           center;
+    width:            460px;
+    border:           1px;
+    border-color:     @accent-dim;
+    border-radius:    18px;
+    background-color: @bg;
+    padding:          14px;
+}
+
+mainbox {
+    spacing:  8px;
+    children: [ inputbar, listview ];
+}
+
+inputbar {
+    spacing:          10px;
+    background-color: transparent;
+    border:           0px 0px 1px 0px;
+    border-color:     rgba(255, 255, 255, 0.08);
+    padding:          4px 8px 10px 8px;
+    children:         [ prompt ];
+}
+
+prompt {
+    text-color: @accent;
+    font:       "JetBrainsMono Nerd Font Bold 11.5";
+}
+
+entry {
+    text-color:        @fg;
+    placeholder:       "";
+    placeholder-color: @muted;
+    cursor:            text;
+}
+
+listview {
+    lines:        8;
+    columns:      1;
+    fixed-height: false;
+    scrollbar:    false;
+    spacing:      4px;
+    padding:      2px 0 0 0;
+}
+
+element {
+    padding:          10px 14px;
+    border-radius:    11px;
+    border:           1px;
+    border-color:     @transparent;
+    background-color: @transparent;
+    text-color:       @fg;
+    cursor:           pointer;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: @transparent;
+    text-color:       @fg;
+}
+
+element selected.normal {
+    background-color: @surface-alt;
+    border-color:     rgba(203, 166, 247, 0.42);
+    text-color:       #ffffff;
+}
+
+element-text {
+    background-color: @transparent;
+    text-color:       inherit;
+    vertical-align:   0.5;
+}

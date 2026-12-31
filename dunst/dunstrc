@@ -1,0 +1,49 @@
+# dunst - minimal and slightly transparent, matching the rest of the setup.
+#
+# Colours are #RRGGBBAA, so the frame can be a touch see-through while the
+# text stays fully opaque.
+
+[global]
+    # a monospace face, like the bar
+    font = "Noto Sans Mono 9"
+    markup = "full"
+    # no border, just a soft rounded panel
+    frame_width = 0
+    frame_color = "#1e1e2ed0"
+    corner_radius = 14
+    separator_color = "#313244"
+    separator_height = 1
+    # the panel sits in the corner, out of the way
+    origin = top-right
+    offset = 14x40
+    width = 340
+    height = 0
+    padding = 12
+    horizontal_padding = 14
+    icon_position = left
+    show_indicators = true
+    follow = "mouse"
+    sort = true
+    word_wrap = true
+    sticky_history = false
+    history_length = 40
+    idle_threshold = 0
+    show_age_threshold = 60
+
+[urgency_low]
+    background = "#1e1e2ed0"
+    foreground = "#a6adc8"
+    frame_color = "#1e1e2ed0"
+    highlight = "#cba6f7"
+
+[urgency_normal]
+    background = "#1e1e2ed0"
+    foreground = "#cdd6f4"
+    frame_color = "#1e1e2ed0"
+    highlight = "#cba6f7"
+
+[urgency_critical]
+    background = "#1e1e2ef0"
+    foreground = "#f38ba8"
+    frame_color = "#f38ba8"
+    highlight = "#f38ba8"

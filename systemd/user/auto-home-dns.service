@@ -1,0 +1,13 @@
+[Unit]
+Description=Automatically switch DNS between home LAN and Tailscale
+After=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-%h/.config/shell/local.env
+ExecStart=%h/.local/bin/auto-home-dns
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

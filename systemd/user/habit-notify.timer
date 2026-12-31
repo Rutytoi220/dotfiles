@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Conditional Habit Reminder Timer
+
+[Timer]
+OnCalendar=*-*-* 17:30:00
+# Add additional daily reminder slots here if desired, e.g.:
+# OnCalendar=*-*-* 20:30:00
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

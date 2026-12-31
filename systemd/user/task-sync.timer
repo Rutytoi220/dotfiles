@@ -1,0 +1,10 @@
+[Unit]
+Description=Periodic Taskwarrior Sync & Due-Time Notification Timer (every 1 minute)
+
+[Timer]
+OnBootSec=15s
+OnUnitActiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

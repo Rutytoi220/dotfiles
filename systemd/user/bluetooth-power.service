@@ -1,0 +1,16 @@
+[Unit]
+Description=Power on the Bluetooth adapter for this user session
+Documentation=man:bluetoothctl(1)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStopSec=1s
+ExecStart=/usr/bin/sh -c 'sleep 2; DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/%U/bus bluetoothctl power on >/dev/null 2>&1 || true'
+# bluetoothd shuts down before or at the same time as the user session, so do not hang trying to power off bluetooth on shutdown
+ExecStop=/usr/bin/true
+
+[Install]
+WantedBy=graphical-session.target
