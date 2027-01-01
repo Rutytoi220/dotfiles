@@ -6,6 +6,8 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/install.sh
+!/assets/
 
 # Shell dotfiles (symlinked from ~/.bashrc and ~/.bash_profile)
 !/shell/
